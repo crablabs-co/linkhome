@@ -68,6 +68,8 @@ Some rules the code follows:
 - Prettier formats everything (no semicolons, single quotes). Run `pnpm format`.
 - English for code, comments, the interface and the docs. Write plain, short
   sentences; the interface talks to people, not developers.
+- [README.es.md](README.es.md) is the Spanish version of the README. When you
+  change one, update the other.
 - Accessibility is part of done. Everything must work with the keyboard, focus
   must be visible, and controls need labels a screen reader can read.
 - Small components, and tests for anything in `lib/` and `store/`.

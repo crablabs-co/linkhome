@@ -1,5 +1,7 @@
 # Linkhome
 
+**English** · [Español](README.es.md)
+
 A start page for your links. Group them into **spaces** (Work, Personal,
 Study…), **folders** and **tags**, pin the ones you use most, and find any of
 them with a quick search.
@@ -7,6 +9,15 @@ them with a quick search.
 It is a static site: fork this repository, turn on GitHub Pages, and you have
 your own copy. There is no account, no server and no tracking. Your links are
 saved in your browser.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-dark.webp" />
+  <img
+    src="docs/images/screenshot-light.webp"
+    alt="Linkhome with a search box, pinned links, tabs for three spaces and four folders of links"
+    width="1280"
+  />
+</picture>
 
 ## Features
 
