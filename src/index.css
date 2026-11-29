@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+/* The theme is controlled by the .dark class on <html> (light, dark or system). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Layout settings, set as data attributes on <html>. */
+@custom-variant compact (&:where([data-density='compact'], [data-density='compact'] *));
+@custom-variant circle (&:where([data-icon-shape='circle'], [data-icon-shape='circle'] *));
+
+/* The accent color comes from the settings (`--accent` on <html>). */
+@theme inline {
+  --color-accent: var(--accent);
+}
+
+:root {
+  --accent: #2563eb;
+}
+
+body {
+  @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+}

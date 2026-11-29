@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+coverage/
+.eslintcache
+vite.config.*.timestamp-*
+
+# Local environment (keep a committed .env.example if one is ever needed)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editors and local agent settings
+.vscode/
+.idea/
+*.swp
+.claude/settings.local.json
+
+# Private working documents (not published)
+claude-docs/
+specs.md
