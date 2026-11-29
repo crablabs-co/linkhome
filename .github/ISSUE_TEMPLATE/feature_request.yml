@@ -1,0 +1,33 @@
+name: Idea or feature
+description: Suggest something new or a change to how something works.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/crablabs-co/linkhome/blob/main/ROADMAP.md) first: your idea may already be planned, and you can join that discussion.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: Describe the situation, not the solution yet.
+      placeholder: I keep work and personal links in two browsers and copy them by hand…
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you suggest?
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Project principles
+      description: Linkhome has no account and no server, and it never sends your links anywhere.
+      options:
+        - label: My idea keeps working without an account or a server.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help build it?
+      options:
+        - label: I would like to work on it.

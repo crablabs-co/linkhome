@@ -1,0 +1,36 @@
+name: Visual identity or UX/UI proposal
+description: A logo, icon, palette, fonts, screen design or a review of how the page is used.
+labels: [visual-identity]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Read [branding/README.md](https://github.com/crablabs-co/linkhome/blob/main/branding/README.md) and the design section of the [roadmap](https://github.com/crablabs-co/linkhome/blob/main/ROADMAP.md) first. A sketch is enough to start the conversation.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is it about?
+      multiple: true
+      options:
+        - Logo and icon
+        - Palette and fonts
+        - Screen design (UX/UI)
+        - Mobile layout
+        - Social preview and screenshots
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+      description: Images, or a link to Figma, Penpot or any other tool. Explain the idea behind it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Original work
+      options:
+        - label: This is my original work and does not use trademarks, characters or assets owned by someone else.
+          required: true

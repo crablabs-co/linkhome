@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. Please **do not attach your backup file** if it has private links. Describe the problem, or share a small example made with sample links.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
+      placeholder: |
+        1. Open Customize → Background
+        2. Choose an image address
+        3. The page stays white instead of showing the image
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 145 on macOS 26
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where do you open Linkhome?
+      options:
+        - In a normal tab
+        - As the new tab page, through an extension
+        - As the home page or start page
+        - Other
+  - type: textarea
+    id: errors
+    attributes:
+      label: Errors
+      description: Any message shown on the page or in the browser console (F12 → Console).
+      render: text
