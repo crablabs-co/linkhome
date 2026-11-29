@@ -9,9 +9,9 @@ import { DotsIcon } from './icons.jsx'
 
 /**
  * @param {{ label: string, items: { label: string, onSelect: () => void, danger?: boolean }[],
- *   class?: string }} props
+ *   size?: string, class?: string }} props
  */
-export function Menu({ label, items, class: className }) {
+export function Menu({ label, items, size = 'size-8', class: className }) {
   const id = useId()
   const buttonRef = useRef(/** @type {HTMLButtonElement|null} */ (null))
   const popoverRef = useRef(/** @type {HTMLDivElement|null} */ (null))
@@ -37,7 +37,7 @@ export function Menu({ label, items, class: className }) {
         title={label}
         popovertarget={id}
         aria-haspopup="menu"
-        class={cx(iconButtonClass, className)}
+        class={cx(iconButtonClass, size, className)}
       >
         <DotsIcon />
       </button>

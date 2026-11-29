@@ -62,7 +62,7 @@ function PinnedTile({ link, settings }) {
         rel="noopener noreferrer"
         draggable={false}
         title={`${link.title}\n${link.url}`}
-        class="flex w-20 flex-col items-center gap-1.5 rounded-2xl p-2 outline-accent select-none hover:bg-white/60 focus-visible:outline-2 dark:hover:bg-white/10 compact:w-18"
+        class="flex w-20 flex-col items-center gap-1.5 rounded-2xl p-2 outline-accent select-none [-webkit-touch-callout:none] hover:bg-white/60 focus-visible:outline-2 dark:hover:bg-white/10 compact:w-18"
         {...linkDragAttributes(attributes)}
         {...listeners}
       >
@@ -74,7 +74,8 @@ function PinnedTile({ link, settings }) {
       <IconButton
         label={`Edit ${link.title}`}
         onClick={() => ui.openDialog('link', { linkId: link.id })}
-        class="absolute top-0.5 right-0.5 size-6 bg-white/90 opacity-0 shadow-sm group-hover/tile:opacity-100 focus-visible:opacity-100 dark:bg-zinc-800/90"
+        size="size-6"
+        class="absolute top-0.5 right-0.5 bg-white/90 opacity-0 shadow-sm group-hover/tile:opacity-100 focus-visible:opacity-100 dark:bg-zinc-800/90 touch:opacity-100"
       >
         <PencilIcon class="size-3" />
       </IconButton>

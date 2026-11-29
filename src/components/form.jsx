@@ -52,16 +52,19 @@ export function Button({ variant = 'secondary', class: className, type = 'button
 }
 
 export const iconButtonClass =
-  'inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition outline-accent hover:bg-zinc-900/5 hover:text-zinc-900 focus-visible:outline-2 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100'
+  'inline-flex shrink-0 items-center justify-center rounded-lg text-zinc-500 transition outline-accent hover:bg-zinc-900/5 hover:text-zinc-900 focus-visible:outline-2 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100'
 
-/** Icon-only button; `label` is read by screen readers and shown as a tooltip. */
-export function IconButton({ label, class: className, children, ...props }) {
+/**
+ * Icon-only button; `label` is read by screen readers and shown as a tooltip.
+ * `size` is a separate prop because two size classes in `class` would clash.
+ */
+export function IconButton({ label, size = 'size-8', class: className, children, ...props }) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
-      class={cx(iconButtonClass, className)}
+      class={cx(iconButtonClass, size, className)}
       {...props}
     >
       {children}

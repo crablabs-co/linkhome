@@ -7,6 +7,10 @@
 @custom-variant compact (&:where([data-density='compact'], [data-density='compact'] *));
 @custom-variant circle (&:where([data-icon-shape='circle'], [data-icon-shape='circle'] *));
 
+/* Screens without hover (phones, tablets): controls that only show on hover
+   must be visible there. */
+@custom-variant touch (@media (hover: none));
+
 /* The accent color comes from the settings (`--accent` on <html>). */
 @theme inline {
   --color-accent: var(--accent);
@@ -18,4 +22,17 @@
 
 body {
   @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+}
+
+/* Safari on iPhone and iPad zooms into a text field whose font is smaller than
+   16px, and the page stays zoomed. On touch screens every field uses 16px.
+   This is outside any layer on purpose, so it wins over utilities like
+   text-sm. Do not fix this with maximum-scale in the viewport tag: that stops
+   people from zooming. */
+@media (any-pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='color']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

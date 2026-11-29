@@ -1,7 +1,8 @@
 // Shared drag and drop setup (dnd-kit).
 //
 // - Mouse: drag after moving 6px, so a normal click still opens the link.
-// - Touch: press and hold for 250ms, so scrolling keeps working.
+// - Touch: press and hold for 250ms, so scrolling keeps working. Draggable
+//   links turn off the iOS long-press menu (-webkit-touch-callout: none).
 // - Keyboard: Space picks up and drops, arrows move, Escape cancels. Enter
 //   is left alone so it still opens links.
 

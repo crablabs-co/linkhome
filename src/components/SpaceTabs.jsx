@@ -16,32 +16,29 @@ const horizontalOnly = [restrictToHorizontalAxis]
 export function SpaceTabs({ spaces, activeSpaceId }) {
   return (
     <nav aria-label="Spaces" class="flex items-center justify-center">
-      <SortableList
-        ids={spaces.map((space) => space.id)}
-        strategy={horizontalListSortingStrategy}
-        modifiers={horizontalOnly}
-        onReorder={(ids) => appStore.reorder('spaces', ids)}
-      >
-        <ul class="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-white/70 p-1 shadow-sm ring-1 ring-zinc-900/5 backdrop-blur-md dark:bg-zinc-900/70 dark:ring-white/10">
-          {spaces.map((space, index) => (
-            <SpaceTab
-              key={space.id}
-              space={space}
-              index={index}
-              active={space.id === activeSpaceId}
-            />
-          ))}
-          <li>
-            <IconButton
-              label="New space"
-              class="rounded-full"
-              onClick={() => ui.openDialog('space')}
-            >
-              <PlusIcon />
-            </IconButton>
-          </li>
-        </ul>
-      </SortableList>
+      {/* Only the tabs scroll on narrow screens; "New space" stays visible. */}
+      <div class="flex max-w-full items-center rounded-full bg-white/70 pr-1 shadow-sm ring-1 ring-zinc-900/5 backdrop-blur-md dark:bg-zinc-900/70 dark:ring-white/10">
+        <SortableList
+          ids={spaces.map((space) => space.id)}
+          strategy={horizontalListSortingStrategy}
+          modifiers={horizontalOnly}
+          onReorder={(ids) => appStore.reorder('spaces', ids)}
+        >
+          <ul class="flex min-w-0 items-center gap-1 overflow-x-auto p-1">
+            {spaces.map((space, index) => (
+              <SpaceTab
+                key={space.id}
+                space={space}
+                index={index}
+                active={space.id === activeSpaceId}
+              />
+            ))}
+          </ul>
+        </SortableList>
+        <IconButton label="New space" class="rounded-full" onClick={() => ui.openDialog('space')}>
+          <PlusIcon />
+        </IconButton>
+      </div>
     </nav>
   )
 }
@@ -82,7 +79,8 @@ function SpaceTab({ space, index, active }) {
       {active && (
         <Menu
           label={`${space.name} options`}
-          class="ml-0.5 size-7 rounded-full"
+          size="size-7"
+          class="ml-0.5 rounded-full"
           items={[
             { label: 'Edit space', onSelect: () => ui.openDialog('space', { spaceId: space.id }) },
             { label: 'New folder', onSelect: () => ui.openDialog('folder', { spaceId: space.id }) },
