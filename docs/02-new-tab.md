@@ -19,6 +19,20 @@ look empty. Your links are still there, under the address you used before.
 | Firefox      | Yes                    | No: use an extension                                   |
 | Opera        | Yes                    | No: use an extension                                   |
 
+### New tab extensions at a glance
+
+| Browser         | Extension                                                                                                      | Notes                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Chrome          | [New Tab Redirect](https://chromewebstore.google.com/detail/new-tab-redirect/gjhaadblnhgegfaegeekjlhaciebchfk) | From the Chrome Web Store                                                                              |
+| Edge            | [New Tab Redirect](https://chromewebstore.google.com/detail/new-tab-redirect/gjhaadblnhgegfaegeekjlhaciebchfk) | Edge installs Chrome Web Store extensions. If it turns it off, turn it back on in `edge://extensions/` |
+| Opera           | [New Tab Redirect](https://chromewebstore.google.com/detail/new-tab-redirect/gjhaadblnhgegfaegeekjlhaciebchfk) | Opera installs Chrome Web Store extensions. Not tested                                                 |
+| Firefox         | [New Tab Override](https://addons.mozilla.org/firefox/addon/new-tab-override/)                                 | From Firefox Add-ons                                                                                   |
+| Brave           | [New Tab Redirect](https://chromewebstore.google.com/detail/new-tab-redirect/gjhaadblnhgegfaegeekjlhaciebchfk) | Only if the home page setting below doesn't work for you                                               |
+| Safari, Vivaldi | None needed                                                                                                    | Set it in the browser's settings                                                                       |
+
+After installing one, paste your page's address in its options. The sections
+below have the steps for each browser.
+
 Browser menus change often. If a step is out of date, please
 [open an issue or a pull request](../CONTRIBUTING.md).
 
