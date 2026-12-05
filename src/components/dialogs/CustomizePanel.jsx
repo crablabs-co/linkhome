@@ -180,6 +180,12 @@ export function CustomizePanel({ id }) {
             </Field>
           )}
           <Toggle
+            label="Start typing in the search box"
+            hint="When the page opens, the cursor is in the search box, so you can type an address or a search right away. Not on touch screens. Press Esc to use single-key shortcuts."
+            checked={settings.focusSearch}
+            onChange={(focusSearch) => set({ focusSearch })}
+          />
+          <Toggle
             label="Open links in a new tab"
             checked={settings.openInNewTab}
             onChange={(openInNewTab) => set({ openInNewTab })}

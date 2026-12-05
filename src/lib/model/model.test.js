@@ -290,6 +290,12 @@ describe('settings', () => {
     expect(normalizeSettings({ background: 'color' }).background).toBe('color')
   })
 
+  it('focuses the search box by default, unless turned off', () => {
+    expect(normalizeSettings({}).focusSearch).toBe(true)
+    expect(normalizeSettings({ focusSearch: false }).focusSearch).toBe(false)
+    expect(normalizeSettings({ focusSearch: 'no' }).focusSearch).toBe(true)
+  })
+
   it('fills in settings missing from an older document', () => {
     const { doc } = sampleDocument()
     delete doc.synced.settings

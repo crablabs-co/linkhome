@@ -129,6 +129,7 @@ export const MAX_COLUMNS = 6
  * @property {'rounded' | 'circle'} iconShape
  * @property {number} columns          0 (auto) to MAX_COLUMNS.
  * @property {boolean} showSearch
+ * @property {boolean} focusSearch    Put the cursor in the search box when the page opens.
  * @property {boolean} showPinned
  * @property {keyof typeof SEARCH_ENGINES} searchEngine
  * @property {string} searchUrl        Custom engine URL with `%s`.
@@ -152,6 +153,7 @@ export function createSettings(updatedAt = SETTINGS_EPOCH) {
     iconShape: 'rounded',
     columns: 0,
     showSearch: true,
+    focusSearch: true,
     showPinned: true,
     searchEngine: 'duckduckgo',
     searchUrl: '',
@@ -188,6 +190,7 @@ export function normalizeSettings(raw) {
         ? raw.columns
         : defaults.columns,
     showSearch: bool(raw.showSearch, defaults.showSearch),
+    focusSearch: bool(raw.focusSearch, defaults.focusSearch),
     showPinned: bool(raw.showPinned, defaults.showPinned),
     searchEngine: oneOf(raw.searchEngine, Object.keys(SEARCH_ENGINES), defaults.searchEngine),
     searchUrl: isHttpUrl(searchUrl) && searchUrl.includes('%s') ? searchUrl : '',
