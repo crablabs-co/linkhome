@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks'
 import { errorMessage, splitList } from '../../app/format.js'
 import { imageFileToIcon } from '../../app/image.js'
+import { serviceIconUrl } from '../../lib/favicon/index.js'
 import { ui } from '../../app/ui.js'
 import {
   cleanIconUrl,
@@ -25,6 +26,7 @@ import {
   hintClass,
   inputClass,
   labelClass,
+  linkClass,
 } from '../form.jsx'
 import { LinkIcon } from '../LinkIcon.jsx'
 
@@ -135,6 +137,7 @@ export function LinkDialog({
   const suggestions = allTags.filter((tag) => !currentTags.includes(tag)).slice(0, 12)
   const placeholderTitle = hostnameOf(normalizeUrl(form.url) ?? '') || 'Page title'
   const uploaded = form.iconUrl.startsWith('data:')
+  const googleIcon = serviceIconUrl(normalizeUrl(form.url) ?? '', 'google')
   const preview = {
     url: previewUrl,
     title: form.title,
@@ -226,7 +229,7 @@ export function LinkDialog({
         <fieldset class="space-y-2" aria-describedby={iconHintId}>
           <legend class={cx(labelClass, 'mb-1.5')}>Icon</legend>
           <div class="flex items-center gap-3">
-            <LinkIcon link={preview} source={faviconSource} size="lg" />
+            <LinkIcon link={preview} source={faviconSource} size="lg" retry />
             <div class="flex-1">
               <Segmented
                 label="Icon source"
@@ -282,6 +285,19 @@ export function LinkDialog({
           <p id={iconHintId} class={hintClass}>
             {ICON_HINTS[form.iconMode]}
           </p>
+          {form.iconMode === 'image' && googleIcon && form.iconUrl !== googleIcon && (
+            <p class={hintClass}>
+              <button
+                type="button"
+                class={linkClass}
+                onClick={() => setField('iconUrl', googleIcon)}
+              >
+                Use Google's icon for this site
+              </button>{' '}
+              — it finds icons that sites only show on their own pages (Gmail, for example). Google
+              will see this site's address each time the page loads.
+            </p>
+          )}
         </fieldset>
 
         <Field label="Folder">
