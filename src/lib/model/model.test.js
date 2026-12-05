@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  cleanIconUrl,
   cleanTitle,
   createSettings,
   isDarkColor,
@@ -74,6 +75,7 @@ describe('parseDocument', () => {
       title: '',
       url: link.url,
       icon: '',
+      iconUrl: '',
       tags: [],
       pinned: false,
       pinOrder: 0,
@@ -200,6 +202,36 @@ describe('selectActiveSpaceId', () => {
   })
 })
 
+describe('cleanIconUrl', () => {
+  it.each([
+    ['https://example.com/logo.png', 'https://example.com/logo.png'],
+    [' http://example.com/a.svg ', 'http://example.com/a.svg'],
+    ['data:image/png;base64,iVBORw0KGgo=', 'data:image/png;base64,iVBORw0KGgo='],
+  ])('keeps %j', (input, expected) => {
+    expect(cleanIconUrl(input)).toBe(expected)
+  })
+
+  it.each([
+    '',
+    null,
+    'javascript:alert(1)',
+    'data:text/html;base64,PGgxPg==',
+    'data:image/svg+xml;base64,PHN2Zz4=',
+    'ftp://example.com/a.png',
+    `data:image/png;base64,${'A'.repeat(40_000)}`,
+  ])('drops %j', (input) => {
+    expect(cleanIconUrl(input)).toBe('')
+  })
+
+  it('drops a bad image when reading a document instead of rejecting it', () => {
+    const { doc } = sampleDocument()
+    doc.synced.links[0].iconUrl = 'javascript:alert(1)'
+    const result = parseDocument(doc)
+    expect(result.ok).toBe(true)
+    expect(result.value.synced.links[0].iconUrl).toBe('')
+  })
+})
+
 describe('normalizeUrl', () => {
   it.each([
     ['example.com', 'https://example.com/'],
@@ -256,6 +288,12 @@ describe('settings', () => {
   it('accepts the solid and custom color backgrounds', () => {
     expect(normalizeSettings({ background: 'sand' }).background).toBe('sand')
     expect(normalizeSettings({ background: 'color' }).background).toBe('color')
+  })
+
+  it('focuses the search box by default, unless turned off', () => {
+    expect(normalizeSettings({}).focusSearch).toBe(true)
+    expect(normalizeSettings({ focusSearch: false }).focusSearch).toBe(false)
+    expect(normalizeSettings({ focusSearch: 'no' }).focusSearch).toBe(true)
   })
 
   it('fills in settings missing from an older document', () => {

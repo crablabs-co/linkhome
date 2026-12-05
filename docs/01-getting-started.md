@@ -40,6 +40,7 @@ Follow the steps for your browser in [Home page and new tab](02-new-tab.md).
 | Reorder                          | Drag links, folders, pinned links and space tabs. With the keyboard, focus an item, press `Space`, move it with the arrows and press `Space` again |
 | Pin a link                       | Edit the link and turn on **Pin to the top of its space**                                                                                          |
 | Show a link only on some devices | Edit the link and choose an option under **Show on**. Set this device's tags in **Customize → This device**                                        |
+| Change a link's icon             | Edit the link and choose **Icon → Emoji** or **Image** (an image address, or upload one). Use it when a site's own icon does not load              |
 | Change the look                  | **Customize** (the sliders icon, top right)                                                                                                        |
 | See every shortcut               | Press `?`                                                                                                                                          |
 

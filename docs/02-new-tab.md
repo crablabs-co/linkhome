@@ -115,9 +115,14 @@ extension off after installing it, turn it back on in `edge://extensions/`.
 
 - **Check what they can access.** A redirect only needs to open your page.
   Before installing one, read what permissions it asks for.
-- **Focus starts in the address bar.** Browsers put the cursor in the address
-  bar of a new tab. In Firefox, New Tab Override has an option to focus the
-  page instead. In Chrome, Edge and Brave, click the page, or press `Tab`,
-  before using shortcuts like `/`.
+- **Where typing goes.** No web page or redirect extension can choose to put
+  the cursor in the browser's address bar. Linkhome puts it in its own search
+  box instead, which also opens addresses and searches the web. If the
+  browser keeps the cursor in the address bar, typing goes there as usual.
+  In Firefox, New Tab Override has an option to focus the page instead of the
+  address bar. To use single-key shortcuts such as `N` or `1`–`9`, press
+  `Esc` first. You can turn this off in **Customize → Start typing in the
+  search box**. On touch screens the search box is never focused, so the
+  keyboard does not pop up.
 - **Use the same address** as always, so the extension opens the copy that has
   your data.

@@ -2,7 +2,7 @@
 // this address" when you type a URL, then a web search.
 
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks'
-import { isMac, openUrl } from '../app/dom.js'
+import { isDialogOpen, isEditable, isMac, openUrl } from '../app/dom.js'
 import { ui, useUi } from '../app/ui.js'
 import { hostnameOf, selectVisibleEntries } from '../lib/model/index.js'
 import { asUrl, searchEntries, webSearchLabel, webSearchUrl } from '../lib/search/index.js'
@@ -21,6 +21,23 @@ export function SearchBox({ doc, settings, activeSpaceId }) {
   useEffect(() => {
     if (searchRequests) inputRef.current?.focus()
   }, [searchRequests])
+
+  // A new tab is for typing: start in the search box, as in the browser's own
+  // new tab page. A page cannot take the focus from the address bar, so when
+  // the browser keeps it there, typing still goes to the address bar. On touch
+  // screens this would pop up the keyboard, so it is skipped there.
+  useEffect(() => {
+    if (!settings.focusSearch || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    function focus() {
+      if (isDialogOpen() || isEditable(document.activeElement)) return
+      inputRef.current?.focus({ preventScroll: true })
+    }
+    focus()
+    // Coming back with the back button restores the page from the cache.
+    const onPageShow = (event) => event.persisted && focus()
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [settings.focusSearch])
 
   const entries = useMemo(() => selectVisibleEntries(doc), [doc])
   const options = useMemo(() => {

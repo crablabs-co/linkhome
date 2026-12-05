@@ -4,6 +4,7 @@
 
 import { mergeSynced } from '../lib/merge/index.js'
 import {
+  cleanIconUrl,
   createDocument,
   createFolder,
   createLink,
@@ -230,14 +231,15 @@ export function createAppStore({ adapter, clock = nowIso }) {
   // --- Links --------------------------------------------------------------
 
   /**
-   * @param {{ folderId: string, url: string, title?: string, icon?: string, tags?: string[],
-   *   pinned?: boolean, visibleOn?: VisibilityInput }} input
+   * @param {{ folderId: string, url: string, title?: string, icon?: string, iconUrl?: string,
+   *   tags?: string[], pinned?: boolean, visibleOn?: VisibilityInput }} input
    */
   function addLink({
     folderId,
     url,
     title,
     icon = '',
+    iconUrl = '',
     tags = [],
     pinned = false,
     visibleOn = 'all',
@@ -253,6 +255,7 @@ export function createAppStore({ adapter, clock = nowIso }) {
           url: cleanUrl,
           title: String(title ?? '').trim() || hostnameOf(cleanUrl) || cleanUrl,
           icon: cleanIcon(icon),
+          iconUrl: cleanIconUrl(iconUrl),
           tags: cleanTags(tags),
           pinned: Boolean(pinned),
           pinOrder: pinned ? nextPinOrder(links) : 0,
@@ -268,14 +271,24 @@ export function createAppStore({ adapter, clock = nowIso }) {
 
   /**
    * @param {string} id
-   * @param {{ folderId?: string, url?: string, title?: string, icon?: string, tags?: string[],
-   *   pinned?: boolean, visibleOn?: VisibilityInput }} patch
+   * @param {{ folderId?: string, url?: string, title?: string, icon?: string, iconUrl?: string,
+   *   tags?: string[], pinned?: boolean, visibleOn?: VisibilityInput }} patch
    */
   function updateLink(id, patch) {
-    const changes = pick(patch, ['folderId', 'url', 'title', 'icon', 'tags', 'pinned', 'visibleOn'])
+    const changes = pick(patch, [
+      'folderId',
+      'url',
+      'title',
+      'icon',
+      'iconUrl',
+      'tags',
+      'pinned',
+      'visibleOn',
+    ])
     if ('url' in changes) changes.url = requireUrl(changes.url)
     if ('title' in changes) changes.title = String(changes.title ?? '').trim()
     if ('icon' in changes) changes.icon = cleanIcon(changes.icon)
+    if ('iconUrl' in changes) changes.iconUrl = cleanIconUrl(changes.iconUrl)
     if ('tags' in changes) changes.tags = cleanTags(changes.tags)
     if ('pinned' in changes) changes.pinned = Boolean(changes.pinned)
     updateCollection('links', (links, now, doc) => {

@@ -48,3 +48,27 @@ export function hostnameOf(url) {
     return ''
   }
 }
+
+/** Longest image stored inside a link (a small uploaded icon, as a data URL). */
+export const MAX_ICON_DATA_LENGTH = 32_000
+
+const DATA_IMAGE = /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i
+
+/**
+ * A link's own image: an http(s) address, or a small image saved as a data
+ * URL. Returns "" for anything else, so a bad value is dropped, not rejected.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function cleanIconUrl(value) {
+  const text = typeof value === 'string' ? value.trim() : ''
+  if (text.startsWith('data:')) {
+    return text.length <= MAX_ICON_DATA_LENGTH && DATA_IMAGE.test(text) ? text : ''
+  }
+  if (text.length > 2000 || !/^https?:\/\//i.test(text)) return ''
+  try {
+    return new URL(text).href
+  } catch {
+    return ''
+  }
+}

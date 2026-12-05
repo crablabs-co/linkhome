@@ -52,7 +52,10 @@ La interfaz y las guías están, por ahora, en inglés.
 - Las únicas peticiones que la página hace a otros sitios son para los iconos de
   cada web (favicons) y, si eliges una, tu imagen de fondo. En Customize →
   _Site icons_ puedes cargar los iconos desde cada sitio (opción por defecto),
-  desde un servicio de iconos o no cargarlos.
+  desde un servicio de iconos o no cargarlos. Un enlace también puede tener su
+  propia imagen: las imágenes subidas se guardan en tu navegador y en las
+  copias de seguridad, y las direcciones de imagen se cargan desde donde
+  apunten.
 - Los ajustes del dispositivo nunca salen de este navegador y no se incluyen en
   las copias de seguridad. Son el tema, el nombre del dispositivo y sus
   etiquetas.
