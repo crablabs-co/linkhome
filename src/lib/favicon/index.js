@@ -1,35 +1,51 @@
-// Link icons. By default each site is asked for its own `/favicon.ico`, so no
-// third party learns which sites are saved (and the site only sees a request
-// you would make anyway by visiting it). If that fails, the UI shows a letter
-// on a color derived from the domain.
+// Link icons. By default each site is asked for its own icon, so no third
+// party learns which sites are saved (and the site only sees a request you
+// would make anyway by visiting it). Many sites have no `/favicon.ico` and
+// only declare their icon in their HTML, which a page cannot read from another
+// site, so a few common addresses are tried in order. If they all fail, the UI
+// shows a letter on a color derived from the domain.
 
 import { cleanTitle, hostnameOf } from '../model/index.js'
 
 /**
+ * Images to try for a link, best first. Empty when there is none to try.
  * @param {string} url
  * @param {keyof typeof import('../model/settings.js').FAVICON_SOURCES} source
- * @returns {string|null}  `null` when there is no image to try.
+ * @returns {string[]}
  */
-export function faviconUrl(url, source) {
+export function faviconCandidates(url, source) {
   let parsed
   try {
     parsed = new URL(url)
   } catch {
-    return null
+    return []
   }
-  if (!/^https?:$/.test(parsed.protocol) || !parsed.hostname) return null
+  if (!/^https?:$/.test(parsed.protocol) || !parsed.hostname || source === 'none') return []
   const host = encodeURIComponent(parsed.hostname)
-  switch (source) {
-    case 'site':
-      // An http page cannot load images from https://…, so keep the page scheme.
-      return `${parsed.origin}/favicon.ico`
-    case 'duckduckgo':
-      return `https://icons.duckduckgo.com/ip3/${host}.ico`
-    case 'google':
-      return `https://www.google.com/s2/favicons?domain=${host}&sz=64`
-    default:
-      return null
+  const service = {
+    duckduckgo: `https://icons.duckduckgo.com/ip3/${host}.ico`,
+    google: `https://www.google.com/s2/favicons?domain=${host}&sz=64`,
+  }[source]
+  return service ? [service, ...siteCandidates(parsed)] : siteCandidates(parsed)
+}
+
+/**
+ * The site's own icon addresses. An http page cannot load images from
+ * https://…, so the page scheme is kept.
+ * @param {URL} parsed
+ */
+function siteCandidates(parsed) {
+  const { protocol, origin, hostname, port } = parsed
+  const candidates = [`${origin}/favicon.ico`, `${origin}/apple-touch-icon.png`]
+  // docs.example.com or www.example.com often have no icon of their own, but
+  // example.com does.
+  const labels = hostname.split('.')
+  const isIp = /^[\d.]+$/.test(hostname) || hostname.includes(':')
+  if (!isIp && labels.length > 2) {
+    const parent = labels.slice(1).join('.')
+    candidates.push(`${protocol}//${parent}${port ? `:${port}` : ''}/favicon.ico`)
   }
+  return candidates
 }
 
 /**

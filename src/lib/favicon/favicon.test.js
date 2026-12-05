@@ -1,21 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import { colorOf, faviconUrl, letterOf } from './index.js'
+import { colorOf, faviconCandidates, letterOf } from './index.js'
 
-describe('faviconUrl', () => {
-  it('asks the site itself by default', () => {
-    expect(faviconUrl('https://github.com/org/repo', 'site')).toBe('https://github.com/favicon.ico')
+describe('faviconCandidates', () => {
+  it('asks the site itself by default, trying common addresses in order', () => {
+    expect(faviconCandidates('https://github.com/org/repo', 'site')).toEqual([
+      'https://github.com/favicon.ico',
+      'https://github.com/apple-touch-icon.png',
+    ])
   })
 
-  it('uses a third-party service only when chosen', () => {
-    expect(faviconUrl('https://github.com', 'duckduckgo')).toBe(
+  it('falls back to the parent domain of a subdomain', () => {
+    expect(faviconCandidates('http://docs.example.com:8080/a', 'site')).toEqual([
+      'http://docs.example.com:8080/favicon.ico',
+      'http://docs.example.com:8080/apple-touch-icon.png',
+      'http://example.com:8080/favicon.ico',
+    ])
+    expect(faviconCandidates('http://192.168.1.10/', 'site')).toHaveLength(2)
+  })
+
+  it('uses a third-party service only when chosen, then the site', () => {
+    expect(faviconCandidates('https://github.com', 'duckduckgo')).toEqual([
       'https://icons.duckduckgo.com/ip3/github.com.ico',
-    )
-    expect(faviconUrl('https://github.com', 'none')).toBeNull()
+      'https://github.com/favicon.ico',
+      'https://github.com/apple-touch-icon.png',
+    ])
+    expect(faviconCandidates('https://github.com', 'none')).toEqual([])
   })
 
   it('has no image for non-web links', () => {
-    expect(faviconUrl('mailto:hello@example.com', 'site')).toBeNull()
-    expect(faviconUrl('obsidian://open?vault=a', 'site')).toBeNull()
+    expect(faviconCandidates('mailto:hello@example.com', 'site')).toEqual([])
+    expect(faviconCandidates('obsidian://open?vault=a', 'site')).toEqual([])
   })
 })
 

@@ -103,6 +103,19 @@ describe('spaces, folders and links', () => {
     expect(updated.updatedAt > link.updatedAt).toBe(true)
   })
 
+  it('saves a link image only when it is a usable image', async () => {
+    const { store } = await setup()
+    const { folder } = seed(store)
+    const link = store.addLink({
+      folderId: folder.id,
+      url: 'https://a.com',
+      iconUrl: 'https://a.com/logo.png',
+    })
+    expect(link.iconUrl).toBe('https://a.com/logo.png')
+    store.updateLink(link.id, { iconUrl: 'javascript:alert(1)' })
+    expect(store.getState().doc.synced.links[0].iconUrl).toBe('')
+  })
+
   it('deleting a space cascades to its folders and links', async () => {
     const { store } = await setup()
     const { space, folder } = seed(store)

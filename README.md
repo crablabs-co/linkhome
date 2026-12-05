@@ -46,7 +46,9 @@ saved in your browser.
 - The only requests the page makes to other sites are for the site icons
   (favicons) and, if you choose one, your background image. In Customize →
   _Site icons_ you can load icons from each site (the default), from an icon
-  service, or not at all.
+  service, or not at all. A link can also have its own image: uploaded images
+  are saved in your browser and in backups, and image addresses are loaded
+  from wherever they point.
 - Device settings never leave this browser, and they are not included in
   backups. These are the theme, the device name and the device tags.
 

@@ -1,12 +1,14 @@
-// Icon of a link: its own emoji/text if it has one, otherwise the favicon,
-// and a colored letter when there is no favicon.
+// Icon of a link: its own emoji/text if it has one, otherwise its own image,
+// otherwise the favicon (trying each candidate address in turn), and a colored
+// letter when no image loads.
 
 import { useState } from 'preact/hooks'
-import { colorOf, faviconUrl, letterOf } from '../lib/favicon/index.js'
+import { colorOf, faviconCandidates, letterOf } from '../lib/favicon/index.js'
 import { cx } from './cx.js'
 
-// Favicons that already failed in this session are not requested again, and
-// ones that already loaded show at once instead of the letter first.
+// Images that already failed in this session are not requested again, and
+// ones that already loaded show at once instead of the letter first. Both are
+// forgotten when the page is opened again, so a failure is retried then.
 const failed = new Set()
 const loaded = new Set()
 
@@ -20,12 +22,16 @@ const sizes = {
 }
 
 /**
- * @param {{ link: import('../lib/model/types.js').Link,
+ * @param {{ link: Pick<import('../lib/model/types.js').Link, 'url' | 'title' | 'icon' | 'iconUrl'>,
  *   source: keyof typeof import('../lib/model/settings.js').FAVICON_SOURCES,
  *   size?: 'sm' | 'lg' }} props
  */
 export function LinkIcon({ link, source, size = 'sm' }) {
-  const src = link.icon ? null : faviconUrl(link.url, source)
+  const own = link.icon ? '' : (link.iconUrl ?? '')
+  const candidates = link.icon
+    ? []
+    : [...(own ? [own] : []), ...faviconCandidates(link.url, source)]
+  const src = candidates.find((candidate) => !failed.has(candidate))
   const [, setVersion] = useState(0)
   const rerender = () => setVersion((count) => count + 1)
   const style = sizes[size]
@@ -52,20 +58,22 @@ export function LinkIcon({ link, source, size = 'sm' }) {
     </span>
   )
 
-  if (src && !failed.has(src)) {
+  if (src) {
     const ready = loaded.has(src)
     const onFail = () => {
       failed.add(src)
       rerender()
     }
     const onLoad = (event) => {
-      // Some sites answer with a 1×1 placeholder instead of an error.
-      if (event.currentTarget.naturalWidth < 2) return onFail()
+      // Some sites answer with a 1×1 placeholder instead of an error. (A chosen
+      // image is trusted: an SVG without a size also reports 0.)
+      if (src !== own && event.currentTarget.naturalWidth < 2) return onFail()
       loaded.add(src)
       rerender()
     }
     const image = (
       <img
+        key={src}
         src={src}
         alt=""
         loading="lazy"

@@ -6,7 +6,7 @@
 import { CURRENT_VERSION, DEFAULT_ADAPTER, MAX_RECENTS, PREFIX, THEMES } from './constants.js'
 import { isIsoDate, isPlainObject } from './guards.js'
 import { normalizeSettings } from './settings.js'
-import { isSafeUrl } from './url.js'
+import { cleanIconUrl, isSafeUrl } from './url.js'
 
 /**
  * Validates a full document (localStorage) that is already at the current version.
@@ -110,6 +110,8 @@ function readLink(ctx, path, raw, index) {
     title: readText(ctx, `${path}.title`, raw.title, { fallback: '' }),
     url: readUrl(ctx, `${path}.url`, raw.url),
     icon: readText(ctx, `${path}.icon`, raw.icon, { fallback: '' }),
+    // Lenient: an image that cannot be used is dropped instead of rejecting the document.
+    iconUrl: cleanIconUrl(raw.iconUrl),
     tags: readStringList(ctx, `${path}.tags`, raw.tags),
     pinned: readBoolean(ctx, `${path}.pinned`, raw.pinned),
     pinOrder: readOrder(ctx, `${path}.pinOrder`, raw.pinOrder, 0),

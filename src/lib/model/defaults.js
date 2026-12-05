@@ -68,8 +68,8 @@ export function createFolder({ spaceId, name, order = 0 }, now = nowIso()) {
 }
 
 /**
- * @param {{ folderId: string, url: string, title?: string, icon?: string, tags?: string[],
- *   pinned?: boolean, pinOrder?: number, visibleOn?: import('./types.js').Visibility,
+ * @param {{ folderId: string, url: string, title?: string, icon?: string, iconUrl?: string,
+ *   tags?: string[], pinned?: boolean, pinOrder?: number, visibleOn?: import('./types.js').Visibility,
  *   order?: number }} input
  * @param {string} [now]
  * @returns {import('./types.js').Link}
@@ -80,6 +80,7 @@ export function createLink(
     url,
     title = '',
     icon = '',
+    iconUrl = '',
     tags = [],
     pinned = false,
     pinOrder = 0,
@@ -94,6 +95,7 @@ export function createLink(
     title,
     url,
     icon,
+    iconUrl,
     tags,
     pinned,
     pinOrder,

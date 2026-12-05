@@ -1,7 +1,9 @@
-import { useId, useMemo, useState } from 'preact/hooks'
+import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks'
 import { errorMessage, splitList } from '../../app/format.js'
+import { imageFileToIcon } from '../../app/image.js'
 import { ui } from '../../app/ui.js'
 import {
+  cleanIconUrl,
   deviceTag,
   hostnameOf,
   normalizeUrl,
@@ -14,9 +16,42 @@ import {
 import { appStore, useAppState } from '../../store/index.js'
 import { cx } from '../cx.js'
 import { Dialog } from '../Dialog.jsx'
-import { Button, ErrorText, Field, Toggle, hintClass, inputClass, labelClass } from '../form.jsx'
+import {
+  Button,
+  ErrorText,
+  Field,
+  Segmented,
+  Toggle,
+  hintClass,
+  inputClass,
+  labelClass,
+} from '../form.jsx'
+import { LinkIcon } from '../LinkIcon.jsx'
 
 const NEW_FOLDER = '__new__'
+
+const ICON_MODES = [
+  { value: 'site', label: 'Site icon' },
+  { value: 'emoji', label: 'Emoji' },
+  { value: 'image', label: 'Image' },
+]
+
+const ICON_HINTS = {
+  site: 'Loaded from the site. If you only see a letter, the site has no icon we can find: choose Emoji or Image.',
+  emoji: 'An emoji or a couple of letters.',
+  image:
+    'Paste the address of an image, or upload one. Uploaded images are saved in this browser and in your backups.',
+}
+
+/** Returns `value` once it has stopped changing for `delay` ms. */
+function useDebounced(value, delay) {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay)
+    return () => clearTimeout(timer)
+  }, [value, delay])
+  return settled
+}
 
 /**
  * Form fields for a link's `visibleOn`.
@@ -53,6 +88,7 @@ export function LinkDialog({
   pinned = false,
 }) {
   const doc = useAppState((state) => state.doc)
+  const faviconSource = doc.synced.settings.faviconSource
   const link = linkId ? doc.synced.links.find((l) => l.id === linkId && !l.deletedAt) : null
   const deviceLocal = doc.deviceLocal
   const targetSpaceId = spaceId ?? selectActiveSpaceId(doc)
@@ -75,13 +111,21 @@ export function LinkDialog({
       folderId: link?.folderId ?? folderId ?? firstInSpace ?? NEW_FOLDER,
       newFolder: 'Links',
       tags: link?.tags.join(', ') ?? '',
+      iconMode: link?.icon ? 'emoji' : link?.iconUrl ? 'image' : 'site',
       icon: link?.icon ?? '',
+      iconUrl: link?.iconUrl ?? '',
       pinned: link?.pinned ?? pinned,
       ...visibilityFields(link?.visibleOn ?? 'all', deviceLocal.deviceId),
     }
   })
   const [error, setError] = useState('')
   const iconHintId = useId()
+  const fileRef = useRef(/** @type {HTMLInputElement|null} */ (null))
+  // Wait for a pause in typing, so the preview does not request an icon for
+  // every partial address.
+  const previewUrl = useDebounced(normalizeUrl(form.url) ?? '', 500)
+  const typedImage = useDebounced(form.iconUrl, 500)
+  const previewImage = form.iconUrl.startsWith('data:') ? form.iconUrl : typedImage
 
   const setField = (key, value) => setForm((current) => ({ ...current, [key]: value }))
   /** onInput/onChange handler that copies the control's value into `form[key]`. */
@@ -90,6 +134,25 @@ export function LinkDialog({
   const currentTags = splitList(form.tags)
   const suggestions = allTags.filter((tag) => !currentTags.includes(tag)).slice(0, 12)
   const placeholderTitle = hostnameOf(normalizeUrl(form.url) ?? '') || 'Page title'
+  const uploaded = form.iconUrl.startsWith('data:')
+  const preview = {
+    url: previewUrl,
+    title: form.title,
+    icon: form.iconMode === 'emoji' ? [...form.icon.trim()].slice(0, 4).join('') : '',
+    iconUrl: form.iconMode === 'image' ? cleanIconUrl(previewImage) : '',
+  }
+
+  async function upload(event) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+    try {
+      setField('iconUrl', await imageFileToIcon(file))
+      setError('')
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
 
   if (linkId && !link) {
     return (
@@ -103,6 +166,10 @@ export function LinkDialog({
     event.preventDefault()
     const cleanUrl = normalizeUrl(form.url)
     if (!cleanUrl) return setError('Enter a valid address, for example example.com')
+    const iconUrl = form.iconMode === 'image' ? cleanIconUrl(form.iconUrl) : ''
+    if (form.iconMode === 'image' && form.iconUrl.trim() && !iconUrl) {
+      return setError('Enter an image address that starts with https://, or upload an image.')
+    }
     try {
       let targetFolderId = form.folderId
       if (targetFolderId === NEW_FOLDER) {
@@ -116,7 +183,8 @@ export function LinkDialog({
         folderId: targetFolderId,
         url: cleanUrl,
         title: form.title,
-        icon: form.icon,
+        icon: form.iconMode === 'emoji' ? form.icon : '',
+        iconUrl,
         tags: currentTags,
         pinned: form.pinned,
         visibleOn: toVisibleOn(form),
@@ -145,30 +213,76 @@ export function LinkDialog({
             required
           />
         </Field>
-        <div class="grid grid-cols-[1fr_5rem] gap-3">
-          <Field label="Title">
-            <input
-              class={inputClass}
-              value={form.title}
-              onInput={bindValue('title')}
-              placeholder={placeholderTitle}
-              autofocus={Boolean(form.url) && !link}
-            />
-          </Field>
-          <Field label="Icon">
+        <Field label="Title">
+          <input
+            class={inputClass}
+            value={form.title}
+            onInput={bindValue('title')}
+            placeholder={placeholderTitle}
+            autofocus={Boolean(form.url) && !link}
+          />
+        </Field>
+
+        <fieldset class="space-y-2" aria-describedby={iconHintId}>
+          <legend class={cx(labelClass, 'mb-1.5')}>Icon</legend>
+          <div class="flex items-center gap-3">
+            <LinkIcon link={preview} source={faviconSource} size="lg" />
+            <div class="flex-1">
+              <Segmented
+                label="Icon source"
+                value={form.iconMode}
+                options={ICON_MODES}
+                onChange={(value) => setField('iconMode', value)}
+              />
+            </div>
+          </div>
+          {form.iconMode === 'emoji' && (
             <input
               class={inputClass}
               value={form.icon}
               onInput={bindValue('icon')}
               placeholder="🙂"
-              aria-describedby={iconHintId}
+              aria-label="Emoji or letters"
               maxLength={8}
             />
-          </Field>
-        </div>
-        <p id={iconHintId} class={cx(hintClass, '-mt-2')}>
-          The icon is optional: an emoji or a couple of letters, shown instead of the site icon.
-        </p>
+          )}
+          {form.iconMode === 'image' && (
+            <div class="flex gap-2">
+              {uploaded ? (
+                <span class={cx(inputClass, 'flex-1 truncate text-zinc-500 dark:text-zinc-400')}>
+                  Uploaded image
+                </span>
+              ) : (
+                <input
+                  class={cx(inputClass, 'flex-1')}
+                  value={form.iconUrl}
+                  onInput={bindValue('iconUrl')}
+                  placeholder="https://example.com/logo.png"
+                  aria-label="Image address"
+                  inputmode="url"
+                  autocomplete="off"
+                  spellcheck={false}
+                />
+              )}
+              {uploaded ? (
+                <Button onClick={() => setField('iconUrl', '')}>Remove</Button>
+              ) : (
+                <Button onClick={() => fileRef.current?.click()}>Upload…</Button>
+              )}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                class="hidden"
+                tabIndex={-1}
+                onChange={upload}
+              />
+            </div>
+          )}
+          <p id={iconHintId} class={hintClass}>
+            {ICON_HINTS[form.iconMode]}
+          </p>
+        </fieldset>
 
         <Field label="Folder">
           <select class={inputClass} value={form.folderId} onChange={bindValue('folderId')}>

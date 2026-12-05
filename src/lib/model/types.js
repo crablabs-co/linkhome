@@ -44,6 +44,9 @@
  * @property {string} title
  * @property {string} url
  * @property {string} icon          Emoji or short text shown instead of the favicon; may be "".
+ * @property {string} iconUrl       Image shown instead of the favicon: an http(s) address or a
+ *                                  small data URL; may be "". Added without a version change:
+ *                                  older documents simply lack it.
  * @property {string[]} tags
  * @property {boolean} pinned       Shown in the pinned grid at the top of its space.
  * @property {number} pinOrder      Position in the pinned grid.
