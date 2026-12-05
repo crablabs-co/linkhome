@@ -101,7 +101,9 @@ extension off after installing it, turn it back on in `edge://extensions/`.
 - **New tabs:** Firefox only offers its own page or a blank page. Use the
   [New Tab Override](https://addons.mozilla.org/firefox/addon/new-tab-override/)
   add-on ([source code](https://github.com/cadeyrn/newtaboverride)) and set
-  your page's address in its options.
+  your page's address in its options. To type in Linkhome's search box when a
+  new tab opens, also turn on **Focus → Set focus to the web page instead of
+  the address bar**.
 
 ## Opera
 
